@@ -10,7 +10,7 @@
 <meta name="application-name" content="Pipe Tally test · BasinWorks Labs">
 <meta name="author" content="BasinWorks Labs">
 <meta name="theme-color" content="#2F3842">
-<title>Pipe Tally — feel test</title>
+<title>Pipe Tally — keypad test</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -124,12 +124,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <div class="scr" id="sStart">
   <div class="sh">
     <svg class="mark" aria-hidden="true" viewBox="0 0 34 34" style="fill:none;stroke-width:2.6;stroke-linecap:round"><rect x="0" y="0" width="34" height="34" rx="8" fill="#1E252D" stroke="none"></rect><path d="M 7 10 Q 12 8 17 10 T 27 10" stroke="#C9D1D9"></path><path d="M 7 15 Q 12 13 17 15 T 27 15" stroke="#D9A25E"></path><path d="M 7 20 Q 12 18 17 20 T 27 20" stroke="#E2662B"></path><path d="M 7 25 Q 12 23 17 25 T 27 25" stroke="#8C9BA8"></path></svg>
-    <span class="ttl">Pipe Tally · feel test</span>
+    <span class="ttl">Pipe Tally · keypad test</span>
     <button class="pill" id="themeBtn" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
   </div>
   <div class="body" style="overflow-y:auto">
     <p class="note" style="margin:4px 0 0">A test of one thing: how it feels to put a joint length in as the measurer calls it. Five joints, then you're done. Nothing here goes anywhere — it stays on this phone.</p>
-    <span class="lbl" style="margin-top:8px">How you put the length in</span>
+    <span class="lbl" style="margin-top:8px" id="modeLbl">How you put the length in</span>
     <div class="seg" id="modeSeg"><button type="button" data-m="tape">Tape</button><button type="button" data-m="pad">Keypad</button></div>
     <p class="note" id="modeNote"></p>
     <span class="lbl" style="margin-top:8px">First joint number</span>
@@ -202,9 +202,12 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var KEY="bwl-tally-tape-test-v1", N=5, MINV=2800, MAXV=3300; /* hundredths of a foot: 28.00–33.00 ft */
+/* The tape input is on ice (Chris, 2026-11-09): keypad only for field testing. Set true to bring the tape back. */
+var TAPE_ON=false;
 var S={mode:"tape",start:1,joints:[],cur:3150,startedAt:null,lastAt:null,done:null,typed:""};
 try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&typeof o==="object")for(var k in S)if(k in o)S[k]=o[k];}}catch(e){}
 if(!Array.isArray(S.joints))S.joints=[];
+if(!TAPE_ON){S.mode="pad";["modeLbl","modeSeg","modeNote","modeSeg2"].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=true})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function ft(h){return (h/100).toFixed(2)}
 function secs(ms){return (ms/1000).toFixed(1)+" s"}
