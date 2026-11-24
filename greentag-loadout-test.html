@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFC GreenTag — Load-Out Request</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--red:#C00000;--red-dark:#8B0000;--charcoal:#4F4E56;--light-gray:#F0F0F0;--panel:#EDEBE7;--rule:#DCDCDC;--text:#1A1A1A;--mid:#888888;--white:#FFFFFF;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--light-gray);color:var(--text);font-family:'Barlow',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;padding-bottom:60px;}
+.wrap{max-width:780px;margin:0 auto;background:var(--white);box-shadow:0 0 0 1px var(--rule);}
+.hdr{background:var(--charcoal);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 22px;}
+.hdr .eyebrow{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+.hdr .name{font-size:26px;font-weight:800;color:#fff;line-height:1;letter-spacing:-.005em;}
+.hdr .right{font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);text-align:right;}
+.hdr-rule{height:5px;background:var(--red);}
+.pad{padding:14px 22px 22px;}
+.seclabel{font-family:'Barlow Condensed',sans-serif;color:var(--red);font-weight:700;font-size:16px;letter-spacing:.07em;text-transform:uppercase;border-bottom:2px solid var(--red);padding:14px 0 3px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.seclabel .chev{font-size:12px;color:var(--red);transition:transform .15s;}
+.seclabel.closed .chev{transform:rotate(-90deg);}
+.body{padding-bottom:6px;}
+label.f{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid);display:block;margin-bottom:2px;}
+input,select,textarea{font-family:'Barlow',Arial,sans-serif;font-size:14px;color:var(--text);background:#fff;border:1px solid var(--rule);border-radius:3px;height:32px;padding:0 8px;}
+textarea{height:auto;padding:6px 8px;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 2px rgba(192,0,0,.12);}
+input[type=number]{font-family:'JetBrains Mono',monospace;text-align:center;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:5px 16px;font-size:14px;}
+.checks label,.cb{display:flex;align-items:center;gap:8px;}
+.eqbox{border:1px solid var(--rule);border-radius:4px;padding:0 12px;background:#fff;}
+.eqrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--rule);}
+.eqrow:first-child{border-top:none;}
+.eqrow .nm{display:flex;align-items:center;gap:8px;min-width:150px;font-weight:600;}
+.eqrow select{height:30px;width:auto;}
+.eqrow .q{width:52px;height:30px;}
+.x{color:var(--mid);font-weight:700;padding:0 2px;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--charcoal);border:1px solid var(--rule);border-radius:3px;padding:1px 6px;background:var(--panel);}
+table.iron{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--rule);}
+table.iron th{background:var(--panel);font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:13px;padding:7px 10px;text-align:left;}
+table.iron td{padding:4px 8px;border-top:1px solid var(--rule);}
+table.iron td.qcell{width:74px;}
+table.iron input{width:100%;height:30px;}
+.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;}
+.presets .note{margin-right:4px;}
+button.pre{background:#fff;color:var(--charcoal);border:1px solid var(--rule);font-size:12px;padding:5px 10px;}
+button.pre:hover{border-color:var(--red);color:var(--red);}
+.totbar{display:flex;gap:10px;justify-content:flex-end;font-size:12px;color:var(--mid);margin-top:6px;font-family:'JetBrains Mono',monospace;}
+.totbar b{color:var(--text);}
+.xolist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 16px;}
+.xoitem{display:flex;align-items:center;gap:8px;}
+.xoitem span{min-width:78px;}
+.xoitem .q,.capq{width:54px;height:30px;}
+.box{border:1px solid var(--rule);border-radius:4px;padding:8px 12px;background:#fff;}
+.subpanel{margin-top:9px;padding:9px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--panel);}
+.dim{opacity:.4;pointer-events:none;}
+.note{color:var(--mid);font-size:12px;}
+.actions{position:sticky;bottom:0;background:var(--charcoal);display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:11px 22px;}
+.actions .spacer{margin-right:auto;color:rgba(255,255,255,.78);font-size:12px;font-family:'JetBrains Mono',monospace;}
+button{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:14px;cursor:pointer;border-radius:3px;padding:8px 16px;border:1px solid transparent;}
+button.primary{background:var(--red);color:#fff;}
+button.primary:hover{background:var(--red-dark);}
+button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45);}
+button.ghost:hover{background:rgba(255,255,255,.12);}
+button.small{font-size:12px;padding:5px 10px;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px;z-index:50;}
+.overlay.on{display:flex;}
+.sheetwrap{max-width:430px;width:100%;}
+.sheetbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;}
+.sheet{background:#fff;border:1px solid var(--rule);padding:18px 20px;font-family:'Barlow',Arial,sans-serif;color:var(--text);}
+.sheet .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid var(--charcoal);padding-bottom:8px;margin-bottom:10px;}
+.sheet .ttl{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;text-transform:uppercase;letter-spacing:.02em;line-height:1;}
+.sheet .ttl small{display:block;font-family:'Barlow',sans-serif;font-weight:600;font-size:10px;letter-spacing:.18em;color:var(--mid);margin-top:3px;}
+.sheet .po{text-align:right;}
+.sheet .po .lab{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);}
+.sheet .po .num{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:17px;color:var(--red-dark);}
+.sheet .idrow{font-size:13px;margin:1px 0;}
+.sheet .idrow .k{color:var(--mid);display:inline-block;width:78px;}
+.sheet .sl{font-family:'Barlow Condensed',sans-serif;color:var(--red);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:2px;margin:12px 0 5px;}
+.sheet .li{display:flex;align-items:baseline;font-size:13px;padding:1px 0;}
+.sheet .li .ck{font-size:14px;margin-right:7px;}
+.sheet .li .desc{white-space:nowrap;}
+.sheet .li .leader{flex:1;border-bottom:1px dotted #b5b5b5;margin:0 6px;position:relative;top:-3px;min-width:14px;}
+.sheet .li .qty{font-family:'JetBrains Mono',monospace;font-weight:600;white-space:nowrap;}
+.sheet .grp{color:var(--mid);font-size:11px;margin:4px 0 1px;text-transform:uppercase;letter-spacing:.04em;}
+.sheet .ft{margin-top:12px;border-top:1px solid var(--rule);padding-top:6px;font-size:10px;color:var(--mid);font-family:'JetBrains Mono',monospace;}
+.fillpanel{background:#fff;max-width:780px;width:100%;border:1px solid var(--rule);}
+.fillpanel .fhdr{background:var(--charcoal);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.fillpanel .fhdr .t{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;line-height:1;}
+.fillpanel .fhdr .s{font-size:12px;color:rgba(255,255,255,.75);margin-top:3px;}
+.fillpanel .fbody{padding:12px 18px 18px;}
+.fillpanel .fbar{position:sticky;bottom:0;background:var(--charcoal);display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 18px;}
+.fillpanel .fbar .spacer{margin-right:auto;color:rgba(255,255,255,.8);font-size:12px;font-family:'JetBrains Mono',monospace;}
+.lineblk{border:1px solid var(--rule);border-radius:4px;padding:8px 10px;margin-bottom:8px;background:#fff;}
+.lineblk.done{border-left:4px solid #2E7D32;}
+.lineblk.short{border-left:4px solid var(--red);}
+.lineblk .lh{display:flex;align-items:center;gap:8px;font-weight:600;}
+.lineblk .lh .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;margin-top:6px;}
+.slot{display:flex;flex-direction:column;gap:3px;}
+.slot input,.slot select{height:28px;font-size:13px;width:100%;}
+.slot .sn{font-size:10px;color:var(--mid);font-family:'JetBrains Mono',monospace;}
+.subbox{margin-top:6px;padding:6px 8px;background:var(--panel);border-radius:3px;display:none;gap:6px;flex-wrap:wrap;}
+.subbox.on{display:flex;}
+.subbox input{height:28px;font-size:13px;}
+.fillgrp{font-family:'Barlow Condensed',sans-serif;color:var(--red);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid var(--red);margin:12px 0 8px;padding-bottom:2px;}
+.sheet .bad{color:var(--red);font-weight:700;}
+.sheet .ids{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--charcoal);margin:0 0 3px 21px;word-break:break-word;}
+@media print{body *{visibility:hidden;} #sheet,#sheet *{visibility:visible;} #sheet{position:absolute;left:0;top:0;border:none;}}
+.jbrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--rule);}
+.jbrow:first-child{border-top:none;}
+.jbrow .nm{flex:1;font-weight:600;display:flex;align-items:center;gap:8px;}
+.jbrow .q{width:56px;height:30px;}
+.ckrow{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:4px;padding:4px 8px;background:#fff;}
+.ckrow .t{flex:1;}
+.ckrow .q{width:56px;height:28px;}
+.ckrow .rm{background:none;border:none;color:var(--mid);font-size:16px;padding:0 4px;cursor:pointer;}
+.histitem{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:4px;padding:7px 10px;background:#fff;margin-bottom:6px;}
+.histitem .jn{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--red-dark);}
+.histitem .meta{font-size:12px;color:var(--mid);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div><div class="eyebrow">NFC Services · GreenTag</div><div class="name">Load-Out Request</div></div>
+  <div class="right">Flowback &amp; Well Testing<br>Sales → Operations</div>
+</div>
+<div class="hdr-rule"></div>
+
+<div class="pad">
+
+<div class="seclabel" data-sec>Job basics<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="grid">
+  <div><label class="f">Customer</label><select id="customer" style="width:100%"><option value="">Select customer…</option></select></div>
+  <div><label class="f">Job</label><select id="jobmode" style="width:100%"><option>New</option><option>Existing</option></select></div>
+  <div><label class="f">Job # (PO)</label><input id="jobnum" type="text" placeholder="e.g. 12-0101" style="width:100%"></div>
+  <div><label class="f">Location / well name</label><input id="location" type="text" style="width:100%"></div>
+  <div><label class="f">Anticipated rig-up</label><input id="rigdate" type="date" style="width:100%"></div>
+  <div><label class="f">Requested by</label><input id="reqby" type="text" placeholder="sales rep" style="width:100%"></div>
+  <div><label class="f">Request type</label><select id="reqtype" style="width:100%"><option>Initial load-out</option><option>Supplemental</option></select></div>
+  <div><label class="f">Urgency</label><select id="urgency" style="width:100%"><option>Standard</option><option>Rush</option></select></div>
+</div>
+</div>
+
+<div class="seclabel" data-sec>Job type<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="checks" id="jobtypes">
+  <label><input type="checkbox" value="Frac support">Frac support</label>
+  <label><input type="checkbox" value="Drill out">Drill out</label>
+  <label><input type="checkbox" value="Flowback / WT">Flowback / WT</label>
+  <label><input type="checkbox" value="Pumper / lease ops">Pumper / lease ops</label>
+  <label><input type="checkbox" value="Rental only">Rental only</label>
+  <label><input type="checkbox" value="Labor only">Labor only</label>
+  <label><input type="checkbox" value="Misc / sale item">Misc / sale item</label>
+</div>
+</div>
+
+<div class="seclabel" data-sec>Equipment<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="eqbox" id="equip">
+  <div class="eqrow" data-eq="Manifold">
+    <span class="nm"><input type="checkbox" class="eqon">Manifold</span>
+    <select class="cfg"><option>2"</option><option>3"</option></select>
+    <select class="cfg"><option>5 valve</option><option>9 valve</option><option>10 valve</option></select>
+    <span class="tag">15K</span>
+    <select class="cfg"><option>adjustable choke</option><option>positive choke</option><option>both chokes</option></select>
+    <label class="cb"><input type="checkbox" id="pkg" class="cfgpkg" checked>iron pkg</label>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Sand knockout">
+    <span class="nm"><input type="checkbox" class="eqon">Sand knockout</span>
+    <select class="cfg"><option>Conventional</option><option>Cyclonic</option><option>Spherical</option><option>Hydrocyclonic (Terminator)</option></select>
+    <select class="cfg"><option>5,000 psi</option><option>10,000 psi</option><option>15,000 psi</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Separator">
+    <span class="nm"><input type="checkbox" class="eqon">Separator</span>
+    <select class="cfg"><option>30"</option><option>36"</option><option>48"</option><option>60"</option><option>72"</option></select>
+    <span class="x">×</span>
+    <select class="cfg"><option>10'</option><option>15'</option><option>20'</option></select>
+    <select class="cfg"><option>250 psi</option><option>500 psi</option><option>750 psi</option><option>1000 psi</option><option>1440 psi</option><option>2000 psi</option></select>
+    <select class="cfg"><option>2 phase</option><option>3 phase</option><option>4 phase</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Flare">
+    <span class="nm"><input type="checkbox" class="eqon">Flare</span>
+    <select class="cfg"><option>High pressure</option><option>Low pressure</option></select>
+    <select class="cfg"><option>30 ft trailer</option><option>50 ft trailer</option><option>Other</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Plug catcher">
+    <span class="nm"><input type="checkbox" class="eqon">Plug catcher</span>
+    <select class="cfg"><option>5 valve dual screen</option><option>10 valve dual screen</option><option>Other (specialty — follow-up call)</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+</div>
+</div>
+
+<div class="seclabel" data-sec>Fluid transfer<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="eqbox" id="fluid">
+  <div class="eqrow" data-eq="Transfer pump">
+    <span class="nm"><input type="checkbox" class="eqon">Transfer pump</span>
+    <select class="cfg"><option>6x6</option><option>Other (follow-up call)</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Filter pod">
+    <span class="nm"><input type="checkbox" class="eqon">Filter pod</span>
+    <select class="cfg"><option>dual barrel, 6 sock filters per side</option><option>Other (follow-up call)</option></select>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Suction hose">
+    <span class="nm"><input type="checkbox" class="eqon">Suction hose</span>
+    <select class="cfg"><option>4"</option><option>6"</option></select>
+    <select class="cfg"><option>20 ft</option><option>10 ft</option></select>
+    <span class="note">qty = hoses</span>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+  <div class="eqrow" data-eq="Discharge hose">
+    <span class="nm"><input type="checkbox" class="eqon">Discharge hose</span>
+    <select class="cfg"><option>4" lay-flat</option><option>6" lay-flat</option></select>
+    <select class="cfg"><option>100 ft</option><option>50 ft</option></select>
+    <span class="tag">camlock</span>
+    <span class="note">qty = lengths</span>
+    <input type="number" class="q eqq" min="1" value="1" title="qty">
+  </div>
+</div>
+<div class="note" style="margin-top:6px">Rented or owned is decided by the yard when the request is filled, not here.</div>
+</div>
+
+<div id="ironwrap">
+<div class="seclabel" data-sec>Flow iron<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="presets"><span class="note">Add a package:</span>
+  <button type="button" class="pre" data-preset="std2">+ Standard iron package (2")</button>
+  <button type="button" class="pre" data-preset="do3">+ 3" drill-out package</button>
+  <button type="button" class="pre" data-preset="frac">+ Frac add-on</button>
+  <button type="button" class="pre" data-preset="clear">Clear iron</button>
+</div>
+<table class="iron"><thead><tr><th>Piece</th><th>2"</th><th>3"</th></tr></thead><tbody id="ironbody"></tbody></table>
+<div class="totbar"><span>Pieces <b id="totp">0</b></span><span class="x">·</span><span>Package footage <b id="totf">0</b> ft</span></div>
+
+<div style="margin-top:12px"><label class="f">Crossovers — 1502</label>
+<div class="box"><div class="xolist" id="xolist"></div></div></div>
+
+<div style="margin-top:12px"><label class="f">Caps</label>
+<div class="box"><div id="caplist" style="display:flex;flex-direction:column;gap:4px"></div></div></div>
+</div>
+</div>
+
+<div class="seclabel" data-sec>Extras &amp; tie-ins<span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="eqbox" id="extras">
+  <div class="eqrow exrow" data-ex="Nylon restraints">
+    <span class="nm"><input type="checkbox" class="exon" id="rst">Nylon restraints</span>
+    <span class="note" id="rstinline">check to set layout &amp; footage</span>
+  </div>
+  <div class="eqrow exrow" data-ex="Drive-overs"><span class="nm"><input type="checkbox" class="exon">Drive-overs</span><input type="number" class="q exq" min="0" placeholder="0"></div>
+  <div class="eqrow exrow" data-ex="Pipe jacks"><span class="nm"><input type="checkbox" class="exon">Pipe jacks</span><input type="number" class="q exq" min="0" placeholder="0"></div>
+  <div class="eqrow exrow" data-ex="Whip checks"><span class="nm"><input type="checkbox" class="exon">Whip checks</span><span class="note">qty = iron piece count (auto)</span></div>
+  <div class="eqrow exrow" data-ex="Diffusers"><span class="nm"><input type="checkbox" class="exon">Diffusers</span><input type="number" class="q exq" min="0" placeholder="0"></div>
+  <div class="eqrow exrow" data-ex="Anchor blocks"><span class="nm"><input type="checkbox" class="exon">Anchor blocks</span><input type="number" class="q exq" min="0" placeholder="0"></div>
+  <div class="eqrow exrow" data-ex="Gas busters"><span class="nm"><input type="checkbox" class="exon">Gas busters</span><input type="number" class="q exq" min="0" placeholder="0"></div>
+  <div class="eqrow exrow" data-ex="Containment mats">
+    <span class="nm"><input type="checkbox" class="exon" id="cmon">Containment mats</span>
+    <span id="cmdims" style="display:none;align-items:flex-end;gap:12px;flex-wrap:wrap">
+      <span style="display:inline-flex;flex-direction:column;gap:2px">
+        <label class="f" style="margin:0">Mat size (ft)</label>
+        <span style="display:inline-flex;align-items:center;gap:6px">L<input type="number" class="q cmL" min="0" placeholder="0" style="width:54px"><span class="x">×</span>W<input type="number" class="q cmW" min="0" placeholder="0" style="width:54px"></span>
+      </span>
+      <span class="x" style="padding-bottom:6px">·</span>
+      <span style="display:inline-flex;flex-direction:column;gap:2px">
+        <label class="f" style="margin:0">Quantity</label>
+        <input type="number" class="q exq" min="0" placeholder="0" style="width:60px">
+      </span>
+    </span>
+  </div>
+</div>
+<div class="subpanel" id="rstsub" style="display:none">
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+    <span>Restraint footage:</span>
+    <label class="cb"><input type="radio" name="rstft" id="rstpkg" checked>Use package footage</label>
+    <label class="cb"><input type="radio" name="rstft" id="rstoth">Other →</label>
+    <input type="number" id="rstfeet" min="0" placeholder="ft" style="width:70px" disabled>
+    <span style="margin-left:auto">Style:</span>
+    <select id="rststyle" style="width:auto"><option>Half-hitch</option><option>Rib &amp; spine</option></select>
+  </div>
+</div>
+<div style="margin-top:9px"><label class="f">Tie-in conversions</label><input id="tiein" type="text" placeholder="swedges, collars, unions — e.g. 1502 → 2&quot; nipple → 602 to LP bleed-off" style="width:100%"></div>
+</div>
+
+<div class="seclabel" data-sec>Job box <span class="note" style="text-transform:none;letter-spacing:0">(small items that support the job, packed in the box)</span><span class="chev">&#9660;</span></div>
+<div class="body">
+<div class="eqbox" id="jobbox"></div>
+<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input id="jbadd" list="invlist" placeholder="add another item to the job box…" style="flex:1"><button type="button" class="pre" id="jbaddbtn">Add</button></div>
+</div>
+
+<div class="seclabel" data-sec>Checklist <span class="note" style="text-transform:none;letter-spacing:0">(type an item, press Enter for the next line)</span><span class="chev">&#9660;</span></div>
+<div class="body">
+<div id="cklist" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px"></div>
+<input id="ckin" list="invlist" placeholder="e.g. trash bags, filter socks, degreaser… (Enter)" style="width:100%">
+<datalist id="invlist"></datalist>
+<div class="note" style="margin-top:4px">Suggestions come from the inventory list (copy of JobHub-records\Inventory List.xlsx as of 2026-09-25). Anything else can be typed freely.</div>
+</div>
+
+<div class="seclabel" data-sec>Recent load-outs <span class="note" style="text-transform:none;letter-spacing:0">(this device)</span><span class="chev">&#9660;</span></div>
+<div class="body"><div id="histlist"><div class="note">No saved load-outs yet.</div></div></div>
+
+</div>
+
+<div class="actions">
+  <span class="spacer" id="status"></span>
+  <button class="ghost" id="copybtn">Save &amp; create copy</button>
+  <button class="primary" id="genbtn">Generate pull-list image</button>
+</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheetwrap">
+    <div class="sheetbar"><button class="ghost small" id="closebtn">Close</button><button class="ghost small" id="newbtn">Start new load-out</button><button class="ghost small" id="fillfromsheet">Fill at yard</button><button class="ghost small" id="printbtn">Print / PDF</button><button class="primary small" id="dlbtn">Download PNG</button></div>
+    <div id="sheet" class="sheet"></div>
+  </div>
+</div>
+
+<div class="overlay" id="filloverlay">
+  <div class="fillpanel">
+    <div class="fhdr"><div><div class="t">Yard fill</div><div class="s" id="fillsub"></div></div>
+      <div style="text-align:right;font-size:11px;color:rgba(255,255,255,.7)">Type the number marked on each piece today.<br>Leave a slot blank if you're short.</div></div>
+    <div class="fbody">
+      <div class="grid">
+        <div><label class="f">Filled by</label><input id="fillby" type="text" placeholder="name" style="width:100%"></div>
+        <div><label class="f">Yard</label><select id="fillyard" style="width:100%"><option>NFC yard</option><option>Raven Recert yard</option><option>Other</option></select></div>
+      </div>
+      <div id="fillbody"></div>
+      <div style="margin-top:8px"><label class="f">Fill notes</label><textarea id="fillnotes" rows="2" style="width:100%" placeholder="anything the office should know"></textarea></div>
+    </div>
+    <div class="fbar"><span class="spacer" id="fillprog"></span>
+      <button class="ghost small" id="fillclose">Close (saved)</button>
+      <button class="primary small" id="fillrec">Generate fill record</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CUSTOMERS=["NFC","V-F Petroleum","Discovery Natural Resources","Red Tail Exploration","Marshall & Winston","Spartan Energy Services","Longfellow Energy LP","Spur Energy Partners","Mewbourne Oil Co","Discovery Operating"];
+  var sel=document.getElementById('customer');
+  CUSTOMERS.forEach(function(c){var o=document.createElement('option');o.textContent=c;sel.appendChild(o);});
+
+  var pieces=[["10' pup",10],["8' pup",8],["6' pup",6],["5' pup",5],["4' pup",4],["3' pup",3],["2' pup",2],["1' pup",1],["9\" spacer",0],["6\" spacer",0],["WW tee",0],["TT tee",0],["Elbow / 90",0],["Plug valve",0],["Adj choke assembly",0]];
+  var tb=document.getElementById('ironbody');
+  pieces.forEach(function(p){
+    var tr=document.createElement('tr');
+    var td=document.createElement('td');td.textContent=p[0];tr.appendChild(td);
+    ['2"','3"'].forEach(function(sz){
+      var c=document.createElement('td');c.className='qcell';
+      var i=document.createElement('input');i.type='number';i.min='0';i.className='qty';
+      i.setAttribute('data-piece',p[0]);i.setAttribute('data-size',sz);i.setAttribute('data-ft',p[1]);
+      i.addEventListener('input',recalc);c.appendChild(i);tr.appendChild(c);
+    });
+    tb.appendChild(tr);
+  });
+  function pieceCount(){var p=0;document.querySelectorAll('.qty').forEach(function(i){p+=parseInt(i.value)||0;});return p;}
+  function recalc(){var f=0;document.querySelectorAll('.qty').forEach(function(i){var v=parseInt(i.value)||0;f+=v*(parseInt(i.getAttribute('data-ft'))||0);});
+    document.getElementById('totp').textContent=pieceCount();document.getElementById('totf').textContent=f;return f;}
+
+  // Package presets (Chris, GreenTag session 2026-09-24). Each click ADDS one package; counts stay editable.
+  var PRESETS={
+    std2:{label:'Standard iron package (2")',iron:[["10' pup",'2"',20],["8' pup",'2"',2],["6' pup",'2"',2],["4' pup",'2"',2],["3' pup",'2"',2],["2' pup",'2"',2],["1' pup",'2"',2],["Elbow / 90",'2"',16],["WW tee",'2"',2],["TT tee",'2"',2],["Plug valve",'2"',4]],xo:[['2"W x 2"W',1],['2"T x 2"T',1]]},
+    do3:{label:'3" drill-out package',iron:[["10' pup",'3"',6],["8' pup",'3"',1],["6' pup",'3"',1],["4' pup",'3"',1],["2' pup",'3"',1],["1' pup",'3"',1],["Elbow / 90",'3"',6]],xo:[]},
+    frac:{label:'Frac add-on',iron:[],xo:[['3"W x 2"T',1]]}
+  };
+  var pkgLog=[];
+  function bump(inp,n){inp.value=(parseInt(inp.value)||0)+n;}
+  document.querySelectorAll('button.pre').forEach(function(b){b.addEventListener('click',function(){
+    var k=b.getAttribute('data-preset');
+    if(k==='clear'){document.querySelectorAll('.qty,.xoq').forEach(function(i){i.value='';});pkgLog=[];recalc();setStatus('Iron cleared.');return;}
+    var p=PRESETS[k];
+    p.iron.forEach(function(r){[].slice.call(document.querySelectorAll('.qty')).forEach(function(i){if(i.getAttribute('data-piece')===r[0]&&i.getAttribute('data-size')===r[1])bump(i,r[2]);});});
+    p.xo.forEach(function(r){[].slice.call(document.querySelectorAll('#xolist .xoitem')).forEach(function(x){if(x.getAttribute('data-xo')===r[0])bump(x.querySelector('.xoq'),r[1]);});});
+    pkgLog.push(p.label);recalc();setStatus('Added: '+p.label);
+  });});
+  function pkgSummary(){var c={};pkgLog.forEach(function(l){c[l]=(c[l]||0)+1;});return Object.keys(c).map(function(k){return c[k]+' × '+k;}).join(', ');}
+
+  // Inventory list: COPY of JobHub-records\Inventory List.xlsx (2026-09-25). The JobHub version reads the workbook itself.
+  var INVENTORY=[["Test kit","Job box","each"],["Shakeout kit","Job box","each"],["Laptop (flowback report)","Job box","each"],["Starlink / internet","Job box","each"],["Choke wrench","Job box","each"],["Degreaser","Chemicals & lubricants","each"],["Lubricant","Chemicals & lubricants","each"],["Rig-up oil","Chemicals & lubricants","each"],["Teflon","Chemicals & lubricants","each"],["Copper coat","Chemicals & lubricants","each"],["Trash bags","Consumables","box"],["Filter socks","Consumables","each"],["Collars","Tie-in fittings","each"],["Swages","Tie-in fittings","each"],["Hammer unions","Tie-in fittings","each"]];
+  var dl=document.getElementById('invlist');INVENTORY.forEach(function(r){var o=document.createElement('option');o.value=r[0];o.label=r[1];dl.appendChild(o);});
+  var jb=document.getElementById('jobbox');
+  function addJB(name,checked){var d=document.createElement('div');d.className='jbrow';d.setAttribute('data-item',name);d.innerHTML='<span class="nm"><input type="checkbox" class="jbon"'+(checked?' checked':'')+'>'+name.replace(/</g,'&lt;')+'</span><span class="note">qty</span><input type="number" class="q jbq" min="1" value="1">';jb.appendChild(d);}
+  INVENTORY.filter(function(r){return r[1]==='Job box';}).forEach(function(r){addJB(r[0],false);});
+  function jbAdd(){var el=document.getElementById('jbadd');var v=el.value.trim();if(!v)return;var ex=[].slice.call(jb.querySelectorAll('.jbrow')).filter(function(r){return r.getAttribute('data-item').toLowerCase()===v.toLowerCase();})[0];if(ex){ex.querySelector('.jbon').checked=true;}else addJB(v,true);el.value='';}
+  document.getElementById('jbaddbtn').addEventListener('click',jbAdd);
+  document.getElementById('jbadd').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();jbAdd();}});
+  var ck=document.getElementById('cklist'),ckin=document.getElementById('ckin');
+  function addCK(text){var d=document.createElement('div');d.className='ckrow';d.innerHTML='<span>&#9744;</span><span class="t"></span><span class="note">qty</span><input type="number" class="q ckq" min="1" placeholder="—"><button type="button" class="rm" title="remove">&#10005;</button>';d.querySelector('.t').textContent=text;d.querySelector('.rm').addEventListener('click',function(){d.remove();});ck.appendChild(d);}
+  ckin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=ckin.value.trim();if(v){addCK(v);ckin.value='';}}});
+
+  var XOVERS=['3"W x 2"W','3"W x 2"T','3"T x 2"W','2"W x 2"W','2"T x 2"T'];
+  var xl=document.getElementById('xolist');
+  XOVERS.forEach(function(t){var d=document.createElement('div');d.className='xoitem';d.setAttribute('data-xo',t);d.innerHTML='<span>'+t+'</span><input type="number" class="q xoq" min="0" placeholder="0">';xl.appendChild(d);});
+  var CAPSIZES=['2" 1502','3" 1502'];
+  var CAPTYPES=['Wing cap','Thread cap'];
+  var cl=document.getElementById('caplist');
+  cl.style.cssText='display:flex;flex-wrap:wrap;gap:12px';
+  CAPSIZES.forEach(function(sz){
+    var box=document.createElement('div');box.className='capsize';box.setAttribute('data-capsize',sz);
+    box.style.cssText='border:1px solid var(--rule);border-radius:4px;padding:8px 12px;background:#fff';
+    var g='<div style="display:grid;grid-template-columns:78px 54px 54px;gap:5px 8px;align-items:center">';
+    g+='<span style="font-weight:700">'+sz+'</span><span class="note" style="text-align:center">Blind</span><span class="note" style="text-align:center">Tapped</span>';
+    CAPTYPES.forEach(function(t){
+      g+='<span>'+t+'</span>'+
+         '<input type="number" min="0" placeholder="0" data-cap="'+t+'" data-mode="blind" style="width:54px;height:30px;text-align:center">'+
+         '<input type="number" min="0" placeholder="0" data-cap="'+t+'" data-mode="tapped" style="width:54px;height:30px;text-align:center">';
+    });
+    g+='</div>';
+    box.innerHTML=g;
+    cl.appendChild(box);
+  });
+
+  document.querySelectorAll('.seclabel[data-sec]').forEach(function(h){h.addEventListener('click',function(){var b=h.nextElementSibling;var c=h.classList.toggle('closed');b.style.display=c?'none':'';});});
+  var pkg=document.getElementById('pkg'),wrap=document.getElementById('ironwrap');
+  pkg.addEventListener('change',function(){wrap.classList.toggle('dim',!pkg.checked);});
+  var rst=document.getElementById('rst'),sub=document.getElementById('rstsub');
+  rst.addEventListener('change',function(){sub.style.display=rst.checked?'':'none';});
+  var cmon=document.getElementById('cmon'),cmdims=document.getElementById('cmdims');cmon.addEventListener('change',function(){cmdims.style.display=cmon.checked?'inline-flex':'none';});
+  var oth=document.getElementById('rstoth'),rpkg=document.getElementById('rstpkg'),feet=document.getElementById('rstfeet');
+  function rf(){feet.disabled=!oth.checked;}oth.addEventListener('change',rf);rpkg.addEventListener('change',rf);
+
+  function sel2(el){return el?el.options[el.selectedIndex].textContent:'';}
+  function gather(){
+    var d={};
+    d.customer=document.getElementById('customer').value;
+    d.jobnum=document.getElementById('jobnum').value.trim();
+    d.location=document.getElementById('location').value.trim();
+    d.rigdate=document.getElementById('rigdate').value;
+    d.reqby=document.getElementById('reqby').value.trim();
+    d.reqtype=sel2(document.getElementById('reqtype'));
+    d.urgency=sel2(document.getElementById('urgency'));
+    d.jobtypes=[].slice.call(document.querySelectorAll('#jobtypes input:checked')).map(function(i){return i.value;});
+    d.equip=[];
+    document.querySelectorAll('#equip .eqrow').forEach(function(r){
+      if(!r.querySelector('.eqon').checked) return;
+      var name=r.getAttribute('data-eq');
+      var cfg=[].slice.call(r.querySelectorAll('.cfg')).map(function(s){return sel2(s);});
+      if(r.querySelector('.cfgpkg')&&r.querySelector('.cfgpkg').checked) cfg.push('+ iron pkg');
+      if(name==='Manifold') cfg.splice(2,0,'15K');
+      d.equip.push({name:name,cfg:cfg.join(', '),qty:parseInt(r.querySelector('.eqq').value)||1});
+    });
+    d.fluid=[];
+    document.querySelectorAll('#fluid .eqrow').forEach(function(r){
+      if(!r.querySelector('.eqon').checked) return;
+      var cfg=[].slice.call(r.querySelectorAll('.cfg')).map(function(s){return sel2(s);});
+      if(r.getAttribute('data-eq')==='Discharge hose') cfg.push('camlock');
+      d.fluid.push({name:r.getAttribute('data-eq'),cfg:cfg.join(', '),qty:parseInt(r.querySelector('.eqq').value)||1});
+    });
+    d.packages=pkgSummary();
+    d.iron=[];
+    document.querySelectorAll('.qty').forEach(function(i){var v=parseInt(i.value)||0;if(v>0)d.iron.push({piece:i.getAttribute('data-piece'),size:i.getAttribute('data-size'),qty:v});});
+    d.xovers=[];
+    document.querySelectorAll('#xolist .xoitem').forEach(function(r){var q=parseInt(r.querySelector('.xoq').value)||0;if(q>0)d.xovers.push({txt:r.getAttribute('data-xo'),qty:q});});
+    d.caps=[];
+    document.querySelectorAll('#caplist .capsize').forEach(function(box){
+      var sz=box.getAttribute('data-capsize');
+      box.querySelectorAll('input[type=number]').forEach(function(inp){
+        var q=parseInt(inp.value)||0;if(q<=0)return;
+        d.caps.push({txt:inp.getAttribute('data-cap')+' '+sz+' — '+inp.getAttribute('data-mode'),qty:q});
+      });
+    });
+    d.footage=recalc();d.pieceCount=pieceCount();
+    d.extras=[];
+    document.querySelectorAll('#extras .exrow').forEach(function(r){
+      var cb=r.querySelector('.exon');if(!cb.checked)return;
+      var name=r.getAttribute('data-ex');
+      if(name==='Nylon restraints'){var f=oth.checked?(feet.value+' ft'):(d.footage+' ft');var st=sel2(document.getElementById('rststyle'));var note=(st==='Rib & spine')?('rib & spine — '+d.pieceCount+' short loops + '+f+' spine'):('half-hitch — '+f+' linear');d.extras.push({name:'Nylon restraints',note:note});}
+      else if(name==='Whip checks'){d.extras.push({name:name,qty:d.pieceCount});}
+      else if(name==='Containment mats'){var L=r.querySelector('.cmL').value,W=r.querySelector('.cmW').value;var dim=(L&&W)?(' ('+L+'×'+W+' ft)'):'';d.extras.push({name:name+dim,qty:parseInt(r.querySelector('.exq').value)||0});}
+      else{d.extras.push({name:name,qty:parseInt(r.querySelector('.exq').value)||0});}
+    });
+    d.tiein=document.getElementById('tiein').value.trim();
+    d.notes='';
+    d.jobbox=[].slice.call(document.querySelectorAll('#jobbox .jbrow')).filter(function(r){return r.querySelector('.jbon').checked;}).map(function(r){return{name:r.getAttribute('data-item'),qty:parseInt(r.querySelector('.jbq').value)||1};});
+    d.checklist=[].slice.call(document.querySelectorAll('#cklist .ckrow')).map(function(r){return{name:r.querySelector('.t').textContent,qty:parseInt(r.querySelector('.ckq').value)||0};});
+    var pend=ckin.value.trim();if(pend)d.checklist.push({name:pend,qty:0});
+    return d;
+  }
+
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dayBefore(s){if(!s)return'';var p=s.split('-').map(Number);var dt=new Date(p[0],p[1]-1,p[2]);dt.setDate(dt.getDate()-1);return MON[dt.getMonth()]+' '+dt.getDate()+', '+dt.getFullYear();}
+  function li(desc,qty){return '<div class="li"><span class="ck">&#9744;</span><span class="desc">'+desc+'</span>'+(qty!=null?'<span class="leader"></span><span class="qty">'+qty+'</span>':'')+'</div>';}
+
+  function buildSheet(d){
+    var h='';
+    h+='<div class="top"><div class="ttl">NFC Load-Out<small>Pull List</small></div><div class="po"><div class="lab">Job # / PO</div><div class="num">'+(d.jobnum||'—')+'</div></div></div>';
+    h+='<div class="idrow"><span class="k">Customer</span>'+(d.customer||'—')+'</div>';
+    h+='<div class="idrow"><span class="k">Needed by</span>'+(dayBefore(d.rigdate)||'—')+'</div>';
+    if(d.location) h+='<div class="idrow"><span class="k">Location</span>'+d.location+'</div>';
+    if(d.equip.length){h+='<div class="sl">Equipment</div>';d.equip.forEach(function(e){h+=li(e.name+' — '+e.cfg,'×'+e.qty);});}
+    if(d.fluid&&d.fluid.length){h+='<div class="sl">Fluid transfer</div>';d.fluid.forEach(function(e){h+=li(e.name+' — '+e.cfg,'×'+e.qty);});}
+    if(d.iron.length||d.xovers.length||d.caps.length){
+      h+='<div class="sl">Flow iron'+(d.footage?' — '+d.footage+' ft':'')+'</div>';
+      if(d.packages) h+='<div class="grp">Built from: '+d.packages+'</div>';
+      d.iron.forEach(function(i){h+=li(i.piece+' &nbsp;'+i.size,'×'+i.qty);});
+      if(d.xovers.length){h+='<div class="grp">Crossovers (1502)</div>';d.xovers.forEach(function(x){h+=li(x.txt,'×'+x.qty);});}
+      if(d.caps.length){h+='<div class="grp">Caps</div>';d.caps.forEach(function(c){h+=li(c.txt,'×'+c.qty);});}
+    }
+    if(d.extras.length||d.tiein){h+='<div class="sl">Extras &amp; tie-ins</div>';
+      d.extras.forEach(function(e){h+=li(e.name,e.note?null:(e.qty?'×'+e.qty:null))+(e.note?'<div class="li"><span class="desc note" style="margin-left:21px">'+e.note+'</span></div>':'');});
+      if(d.tiein) h+='<div class="li"><span class="desc note">Tie-in: '+d.tiein+'</span></div>';}
+    if(d.jobbox&&d.jobbox.length){h+='<div class="sl">Job box</div>';d.jobbox.forEach(function(e){h+=li(e.name,'×'+e.qty);});}
+    if(d.checklist&&d.checklist.length){h+='<div class="sl">Checklist</div>';d.checklist.forEach(function(e){h+=li(e.name,e.qty?'×'+e.qty:null);});}
+    if(d.notes){h+='<div class="sl">Notes</div><div class="li"><span class="desc" style="white-space:normal">'+d.notes+'</span></div>';}
+    h+='<div class="ft">'+(d.jobtypes.join(' · ')||'—')+' &nbsp;|&nbsp; req '+(d.reqby||'—')+' &nbsp;|&nbsp; '+(d.urgency||'')+'</div>';
+    return h;
+  }
+
+  var overlay=document.getElementById('overlay'),sheet=document.getElementById('sheet'),current=null;
+  function showSheet(d){current=d;sheet.innerHTML=buildSheet(d);overlay.classList.add('on');}
+  document.getElementById('closebtn').addEventListener('click',function(){overlay.classList.remove('on');});
+  document.getElementById('newbtn').addEventListener('click',function(){if(confirm('Start a new load-out? This clears the current form.'))location.reload();});
+  document.getElementById('genbtn').addEventListener('click',function(){var d=gather();if(!d.jobnum)setStatus('Tip: enter a job number (it becomes the PO).');showSheet(d);saveHist(d);});
+  document.getElementById('dlbtn').addEventListener('click',function(){
+    if(!window.html2canvas){setStatus('Image library not loaded — check connection.');return;}
+    html2canvas(sheet,{scale:2,backgroundColor:'#ffffff'}).then(function(canvas){var a=document.createElement('a');a.download='loadout_'+(current&&current.jobnum?current.jobnum:'draft')+'.png';a.href=canvas.toDataURL('image/png');a.click();});
+  });
+  function setStatus(t){var s=document.getElementById('status');s.textContent=t;if(t)setTimeout(function(){if(s.textContent===t)s.textContent='';},4000);}
+
+  function loadHist(){try{return JSON.parse(localStorage.getItem('gt_loadouts')||'[]');}catch(e){return[];}}
+  function saveHist(d){if(!d.id)d.id='LO'+Date.now();var h=loadHist();h=h.filter(function(r){return !(r.data&&r.data.id===d.id);});h.unshift({jobnum:d.jobnum||'(no job #)',customer:d.customer,when:new Date().toISOString(),data:d});h=h.slice(0,25);localStorage.setItem('gt_loadouts',JSON.stringify(h));renderHist();setStatus('Saved to this device.');}
+  function renderHist(){var h=loadHist(),el=document.getElementById('histlist');if(!h.length){el.innerHTML='<div class="note">No saved load-outs yet.</div>';return;}el.innerHTML='';
+    h.forEach(function(rec){var d=document.createElement('div');d.className='histitem';var w=new Date(rec.when);d.innerHTML='<span class="jn">'+rec.jobnum+'</span><span class="meta">'+(rec.customer||'')+' · '+w.toLocaleDateString()+' '+w.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>';var b=document.createElement('button');b.className='ghost small';b.style.cssText='margin-left:auto;color:var(--red);border-color:var(--rule)';b.textContent='Open';b.addEventListener('click',function(){showSheet(rec.data);});d.appendChild(b);var fb=document.createElement('button');fb.className='ghost small';fb.style.cssText='color:var(--charcoal);border-color:var(--rule)';var fs=fillStatus(rec.data);fb.textContent=fs?('Fill ('+fs+')'):'Fill at yard';fb.addEventListener('click',function(){openFill(rec.data);});d.appendChild(fb);el.appendChild(d);});}
+  // ---------------- Yard fill (v5) ----------------
+  function loadFills(){try{return JSON.parse(localStorage.getItem('gt_fills')||'{}');}catch(e){return{};}}
+  function saveFills(f){try{localStorage.setItem('gt_fills',JSON.stringify(f));}catch(e){}}
+  function linesOf(d){
+    var L=[];
+    (d.equip||[]).forEach(function(e,i){L.push({key:'eq'+i,grp:'Equipment',label:e.name+' — '+e.cfg,qty:e.qty,kind:'asset'});});
+    (d.fluid||[]).forEach(function(e,i){L.push({key:'fl'+i,grp:'Fluid transfer',label:e.name+' — '+e.cfg,qty:e.qty,kind:'asset'});});
+    (d.iron||[]).forEach(function(e,i){L.push({key:'ir'+i,grp:'Flow iron',label:e.piece+' '+e.size,qty:e.qty,kind:'iron'});});
+    (d.xovers||[]).forEach(function(e,i){L.push({key:'xo'+i,grp:'Flow iron',label:'Crossover '+e.txt,qty:e.qty,kind:'iron'});});
+    (d.caps||[]).forEach(function(e,i){L.push({key:'cp'+i,grp:'Flow iron',label:e.txt,qty:e.qty,kind:'iron'});});
+    (d.jobbox||[]).forEach(function(e,i){L.push({key:'jb'+i,grp:'Job box',label:e.name,qty:e.qty,kind:'count'});});
+    (d.checklist||[]).forEach(function(e,i){L.push({key:'ck'+i,grp:'Checklist',label:e.name,qty:e.qty||0,kind:'count'});});
+    (d.extras||[]).forEach(function(e,i){L.push({key:'ex'+i,grp:'Extras',label:e.name+(e.note?' ('+e.note+')':''),qty:e.qty||0,kind:'count'});});
+    return L;
+  }
+  function tally(d,f){var need=0,got=0;linesOf(d).forEach(function(l){if(l.kind==='count')return;need+=l.qty;var st=(f&&f.lines&&f.lines[l.key])||{};(st.slots||[]).forEach(function(s){if(s&&s.id&&s.id.trim())got++;});});return{need:need,got:got};}
+  function fillStatus(d){var f=d&&d.id&&loadFills()[d.id];if(!f)return'';var t=tally(d,f);return t.got+'/'+t.need;}
+  var fillReq=null;
+  function openFill(d){
+    if(!d.id){saveHist(d);}
+    fillReq=d;overlay.classList.remove('on');
+    var all=loadFills();var f=all[d.id]||{by:'',yard:'NFC yard',notes:'',lines:{}};
+    document.getElementById('fillsub').textContent=(d.jobnum||'(no job #)')+' · '+(d.customer||'—')+' · needed by '+(dayBefore(d.rigdate)||'—');
+    document.getElementById('fillby').value=f.by||'';document.getElementById('fillyard').value=f.yard||'NFC yard';document.getElementById('fillnotes').value=f.notes||'';
+    var body=document.getElementById('fillbody');body.innerHTML='';var lastg='';
+    linesOf(d).forEach(function(l){
+      if(l.grp!==lastg){var g=document.createElement('div');g.className='fillgrp';g.textContent=l.grp;body.appendChild(g);lastg=l.grp;}
+      var st=f.lines[l.key]||{};var blk=document.createElement('div');blk.className='lineblk';blk.setAttribute('data-key',l.key);blk.setAttribute('data-kind',l.kind);blk.setAttribute('data-qty',l.qty);
+      var h='<div class="lh"><span>'+l.label+'</span><span class="cnt"></span></div>';
+      if(l.kind==='count'){
+        h+='<div style="display:flex;gap:8px;align-items:center;margin-top:5px"><label class="cb"><input type="checkbox" class="cloaded"'+(st.loaded?' checked':'')+'>loaded</label><span class="note">qty loaded</span><input type="number" class="q cqty" min="0" style="width:70px" value="'+(st.qty!=null?st.qty:(l.qty||''))+'"></div>';
+      } else {
+        h+='<div class="slotgrid">';
+        for(var i=0;i<l.qty;i++){var sl=(st.slots&&st.slots[i])||{};
+          h+='<div class="slot"><span class="sn">#'+(i+1)+'</span><input type="text" class="sid" placeholder="asset / band #" value="'+(sl.id||'').replace(/"/g,'&quot;')+'">';
+          if(l.kind==='asset'){h+='<select class="ssrc"><option'+(sl.src==='Rented'?'':' selected')+'>Owned</option><option'+(sl.src==='Rented'?' selected':'')+'>Rented</option></select><input type="text" class="svend" placeholder="vendor (if rented)" value="'+(sl.vend||'').replace(/"/g,'&quot;')+'">';}
+          h+='</div>';}
+        h+='</div>';
+        var sb=st.sub||{};
+        h+='<label class="cb" style="margin-top:6px;font-size:12px"><input type="checkbox" class="subon"'+(sb.on?' checked':'')+'>Sent something different (substitute up, never down)</label>';
+        h+='<div class="subbox'+(sb.on?' on':'')+'"><input type="text" class="subsent" placeholder="what was sent" style="flex:1;min-width:140px" value="'+(sb.sent||'').replace(/"/g,'&quot;')+'"><input type="text" class="subwhy" placeholder="why" style="flex:1;min-width:140px" value="'+(sb.why||'').replace(/"/g,'&quot;')+'">'+(l.kind==='asset'?'<input type="text" class="subappr" placeholder="rental rate OK\'d by (manager)" style="flex:1;min-width:160px" value="'+(sb.appr||'').replace(/"/g,'&quot;')+'">':'')+'</div>';
+      }
+      blk.innerHTML=h;body.appendChild(blk);
+    });
+    body.querySelectorAll('input,select').forEach(function(el){el.addEventListener('input',persistFill);el.addEventListener('change',persistFill);});
+    body.querySelectorAll('.subon').forEach(function(cb){cb.addEventListener('change',function(){cb.parentNode.nextElementSibling.classList.toggle('on',cb.checked);});});
+    ['fillby','fillyard','fillnotes'].forEach(function(id){var el=document.getElementById(id);el.oninput=persistFill;el.onchange=persistFill;});
+    document.getElementById('filloverlay').classList.add('on');persistFill();
+  }
+  function readFill(){
+    var f={by:document.getElementById('fillby').value.trim(),yard:document.getElementById('fillyard').value,notes:document.getElementById('fillnotes').value.trim(),updated:new Date().toISOString(),lines:{}};
+    document.querySelectorAll('#fillbody .lineblk').forEach(function(b){
+      var k=b.getAttribute('data-key'),kind=b.getAttribute('data-kind'),st={};
+      if(kind==='count'){st.loaded=b.querySelector('.cloaded').checked;var q=b.querySelector('.cqty').value;st.qty=q===''?null:parseInt(q);}
+      else{st.slots=[].slice.call(b.querySelectorAll('.slot')).map(function(sl){return{id:sl.querySelector('.sid').value,src:sl.querySelector('.ssrc')?sl.querySelector('.ssrc').value:null,vend:sl.querySelector('.svend')?sl.querySelector('.svend').value:''};});
+        var so=b.querySelector('.subon');st.sub={on:so.checked,sent:b.querySelector('.subsent').value,why:b.querySelector('.subwhy').value,appr:b.querySelector('.subappr')?b.querySelector('.subappr').value:''};}
+      f.lines[k]=st;});
+    return f;
+  }
+  function persistFill(){
+    if(!fillReq)return;var f=readFill();var all=loadFills();all[fillReq.id]=f;saveFills(all);
+    document.querySelectorAll('#fillbody .lineblk').forEach(function(b){
+      var kind=b.getAttribute('data-kind'),qty=parseInt(b.getAttribute('data-qty'))||0,cnt=b.querySelector('.cnt');
+      if(kind==='count'){var ok=b.querySelector('.cloaded').checked;cnt.textContent=ok?'loaded':'—';b.className='lineblk'+(ok?' done':'');return;}
+      var got=[].slice.call(b.querySelectorAll('.sid')).filter(function(i){return i.value.trim();}).length;
+      cnt.textContent=got+' / '+qty;b.className='lineblk'+(got>=qty?' done':(got>0?' short':''));});
+    var t=tally(fillReq,f);document.getElementById('fillprog').textContent=t.got+' of '+t.need+' pieces numbered · saved on this device';
+  }
+  function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  function buildRecord(d,f){
+    var h='<div class="top"><div class="ttl">NFC Load-Out<small>Yard fill record</small></div><div class="po"><div class="lab">Job # / PO</div><div class="num">'+esc(d.jobnum||'—')+'</div></div></div>';
+    h+='<div class="idrow"><span class="k">Customer</span>'+esc(d.customer||'—')+'</div>';
+    h+='<div class="idrow"><span class="k">Filled by</span>'+esc(f.by||'—')+' · '+esc(f.yard)+'</div>';
+    h+='<div class="idrow"><span class="k">Filled</span>'+new Date(f.updated||Date.now()).toLocaleString()+'</div>';
+    var t=tally(d,f);h+='<div class="idrow"><span class="k">Numbered</span>'+t.got+' of '+t.need+(t.got<t.need?' <span class="bad">· SHORT '+(t.need-t.got)+'</span>':'')+'</div>';
+    var lastg='';
+    linesOf(d).forEach(function(l){var st=f.lines[l.key]||{};
+      if(l.grp!==lastg){h+='<div class="sl">'+l.grp+'</div>';lastg=l.grp;}
+      if(l.kind==='count'){h+=li(esc(l.label),st.loaded?('×'+(st.qty!=null?st.qty:l.qty)):'<span class="bad">not loaded</span>');return;}
+      var sl=(st.slots||[]).filter(function(s){return s&&s.id&&s.id.trim();});
+      var mark=sl.length+'/'+l.qty;h+=li(esc(l.label),sl.length<l.qty?'<span class="bad">'+mark+'</span>':mark);
+      if(sl.length)h+='<div class="ids">'+sl.map(function(s){return esc(s.id.trim())+(s.src==='Rented'?' (R'+(s.vend?': '+esc(s.vend):'')+')':'');}).join(', ')+'</div>';
+      if(st.sub&&st.sub.on)h+='<div class="ids">Sent instead: '+esc(st.sub.sent||'?')+' — '+esc(st.sub.why||'no reason given')+(st.sub.appr?' · rate OK\'d by '+esc(st.sub.appr):'')+'</div>';
+    });
+    if(f.notes)h+='<div class="sl">Fill notes</div><div class="li"><span class="desc" style="white-space:normal">'+esc(f.notes)+'</span></div>';
+    h+='<div class="ft">Numbers as marked on the piece at fill time; temporary until GreenTag enrolment. (R) = rented.</div>';
+    return h;
+  }
+  document.getElementById('fillclose').addEventListener('click',function(){persistFill();document.getElementById('filloverlay').classList.remove('on');renderHist();});
+  document.getElementById('fillrec').addEventListener('click',function(){persistFill();var f=loadFills()[fillReq.id];document.getElementById('filloverlay').classList.remove('on');current={jobnum:(fillReq.jobnum||'draft')+'_fill',_fillOf:fillReq};sheet.innerHTML=buildRecord(fillReq,f);overlay.classList.add('on');renderHist();});
+  document.getElementById('fillfromsheet').addEventListener('click',function(){var d=current&&current._fillOf?current._fillOf:current;if(d)openFill(d);});
+  document.getElementById('printbtn').addEventListener('click',function(){window.print();});
+  renderHist();
+  document.getElementById('copybtn').addEventListener('click',function(){var d=gather();saveHist(d);document.getElementById('jobnum').value='';document.getElementById('jobnum').focus();setStatus('Saved. Job # cleared — enter the next one.');});
+})();
+</script>
+</body>
+</html>
