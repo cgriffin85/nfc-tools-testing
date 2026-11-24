@@ -350,7 +350,7 @@ button.small{font-size:12px;padding:5px 10px;}
   var sel=document.getElementById('customer');
   CUSTOMERS.forEach(function(c){var o=document.createElement('option');o.textContent=c;sel.appendChild(o);});
 
-  var pieces=[["10' pup",10],["8' pup",8],["6' pup",6],["5' pup",5],["4' pup",4],["3' pup",3],["2' pup",2],["1' pup",1],["9\" spacer",0],["6\" spacer",0],["WW tee",0],["TT tee",0],["Elbow / 90",0],["Plug valve",0],["Adj choke assembly",0]];
+  var pieces=[["10' pup",10],["8' pup",8],["6' pup",6],["5' pup",5],["4' pup",4],["3' pup",3],["2' pup",2],["1' pup",1],["9\" spacer",0],["6\" spacer",0],["WW tee",0],["TT tee",0],["Elbow / 90",0],["Elbow block 45",0],["Elbow sweep 45",0],["Plug valve",0],["Adj choke assembly",0]];
   var tb=document.getElementById('ironbody');
   pieces.forEach(function(p){
     var tr=document.createElement('tr');
@@ -398,7 +398,7 @@ button.small{font-size:12px;padding:5px 10px;}
   function addCK(text){var d=document.createElement('div');d.className='ckrow';d.innerHTML='<span>&#9744;</span><span class="t"></span><span class="note">qty</span><input type="number" class="q ckq" min="1" placeholder="—"><button type="button" class="rm" title="remove">&#10005;</button>';d.querySelector('.t').textContent=text;d.querySelector('.rm').addEventListener('click',function(){d.remove();});ck.appendChild(d);}
   ckin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var v=ckin.value.trim();if(v){addCK(v);ckin.value='';}}});
 
-  var XOVERS=['3"W x 2"W','3"W x 2"T','3"T x 2"W','2"W x 2"W','2"T x 2"T'];
+  var XOVERS=['3"W x 3"W','3"W x 2"W','3"W x 2"T','3"T x 2"W','2"W x 2"W','2"T x 2"T'];
   var xl=document.getElementById('xolist');
   XOVERS.forEach(function(t){var d=document.createElement('div');d.className='xoitem';d.setAttribute('data-xo',t);d.innerHTML='<span>'+t+'</span><input type="number" class="q xoq" min="0" placeholder="0">';xl.appendChild(d);});
   var CAPSIZES=['2" 1502','3" 1502'];
